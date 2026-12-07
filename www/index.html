@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>বাংলার গ্রাম — Realistic 3D</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bc5d8;font-family:Arial,sans-serif}
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 2px 5px #000}
+#title{position:absolute;top:16px;left:18px;font-size:14px;letter-spacing:1px;background:#07150c88;padding:10px 13px;border:1px solid #fff4;border-radius:8px}
+#status{position:absolute;right:18px;top:18px;background:#07150c88;padding:9px 12px;border-radius:8px;font-size:12px}
+#help{position:absolute;left:18px;bottom:18px;background:#07150cbb;padding:12px 14px;border-radius:8px;font-size:13px;line-height:1.7}
+#cross{position:absolute;left:50%;top:50%;width:5px;height:5px;border:1px solid #fffb;border-radius:50%;transform:translate(-50%,-50%)}
+#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(#07150c66,#07150cdd);color:#fff;z-index:5}
+#panel{max-width:460px;margin:20px;padding:28px;background:#14251def;border:1px solid #fff4;border-radius:16px;text-align:center;box-shadow:0 15px 60px #0008}
+#panel h1{margin:0 0 10px;font-size:26px}#panel p{line-height:1.6;color:#d8e7dc}
+button{border:0;border-radius:9px;padding:12px 20px;background:#d8a34c;color:#20170a;font-weight:bold;font-size:15px;cursor:pointer;margin:4px}
+button.t{background:#2f4a3a;color:#fff;padding:9px 14px;font-size:13px}button.t.on{background:#d8a34c;color:#20170a}
+#wx{position:absolute;right:18px;top:60px;background:#07150c88;padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.9}#wx span{display:block;opacity:.6}#wx span.on{opacity:1;color:#ffd27a;font-weight:bold}
+#hud:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 55%,#00000066 100%)}
+#tvbox{margin:14px 0 4px;padding:12px;border:1px solid #ff4a3a66;border-radius:12px;background:#2a0d0d88;text-align:left}
+#tvbox h3{margin:0 0 8px;font-size:15px;color:#ff8a7a}
+#tvbox input[type=text]{width:calc(100% - 22px);padding:9px 10px;border-radius:8px;border:1px solid #fff4;background:#0d1a12;color:#fff;font-size:13px;margin-bottom:6px}
+#tvbox input[type=file]{color:#d8e7dc;font-size:12px;max-width:100%}
+#tvbox button{padding:8px 13px;font-size:13px;background:#c4372a;color:#fff}
+#tvmsg{font-size:12px;color:#ffd27a;min-height:16px;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="start"><div id="panel">
+<div id="s1"><h1>বাংলার গ্রাম</h1><p>বাস্তবধর্মী 3D বাংলাদেশি গ্রামে ঘুরে দেখুন।</p><button id="enter">গ্রামে প্রবেশ করুন</button><p style="font-size:12px">WASD / Arrow — চলাফেরা · Mouse — তাকানো · Shift — দৌড় · 1–7 — আবহাওয়া বদল · M — শব্দ বন্ধ/চালু · ESC — মেনু</p></div>
+<div id="s2" style="display:none"><h1>আবহাওয়া বেছে নিন</h1><p>আবহাওয়া অনুযায়ী পরিবেশ ও শব্দ বদলাবে।</p><div><button class="t" data-t="0">🌅 সকাল</button><button class="t" data-t="1">☀️ দুপুর</button><button class="t on" data-t="2">🌇 বিকেল</button><button class="t" data-t="3">🌕 জোছনা রাত</button><button class="t" data-t="4">🌧️ বৃষ্টির রাত</button><button class="t" data-t="5">🌦️ বৃষ্টির পরে (ভেজা মাটি)</button><button class="t" data-t="6">👻 BHOOT FM মোড</button></div><div id="moodbox" style="margin:12px 0 2px;padding:10px 12px;border:1px solid #ffffff33;border-radius:12px;background:#0d150f99;text-align:left"><div style="font-size:13px;color:#ffd27a;margin-bottom:6px">👻 BHOOT FM আলো / উজ্জ্বলতা: <b id="moodv">0%</b></div><div style="display:flex;align-items:center;gap:10px"><span style="font-size:20px">🌑</span><input type="range" id="moodr" min="0" max="100" value="0" style="flex:1;height:32px;accent-color:#d8a34c"><span style="font-size:20px">🌅</span></div><div style="font-size:11px;opacity:.75;margin-top:4px;line-height:1.5">ডানে টানলে ধীরে ধীরে সকালের আলো আসবে, বাঁয়ে টানলে আবার ভূতুড়ে রাত। গেমের ভেতরে: কিবোর্ডে [ ও ] · টাচে নিচের স্লাইডার।</div></div><div id="tvbox"><h3>📺 আকাশের টিভি · BHOOT FM</h3>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:13px;color:#ffb0a2">🎧 এপিসোড তালিকা</span><button id="admbtn" style="background:#2f6fb5">🔐 Admin Panel</button></div>
+<div id="tvlist" style="max-height:150px;overflow:auto"></div>
+<div style="margin-top:8px"><button id="tvtog">⏯ Play / Pause</button> <button id="tvnext">⏭ পরের</button></div>
+<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12px;color:#d8e7dc">অন্য উৎস: YouTube লিংক / নিজের ফাইল</summary>
+<input type="text" id="tvurl" placeholder="YouTube লিংক বা mp3 লিংক" style="margin-top:6px">
+<div><button id="tvplay">▶ লিংক চালান</button> <button id="tvext" style="display:none;background:#2f6fb5">↗ YouTube এ খুলুন</button></div>
+<div style="margin-top:6px;font-size:12px;color:#d8e7dc">ফাইল: <input type="file" id="tvfile" accept="audio/*,video/*"></div></details>
+<div id="tvmsg">এপিসোড বাছুন, তারপর "শুরু করুন" চাপুন। গেমে B = play/pause, N = পরের এপিসোড।</div></div>
+<button id="go">▶ শুরু করুন</button> <button id="godrag" style="background:#2f6fb5;color:#fff">🖐 টাচ / ড্র্যাগ মোডে শুরু করুন</button><p style="font-size:12px;opacity:.8;margin:6px 0 0">টাচ/ড্র্যাগ মোড: স্ক্রিনে ক্লিক করে টেনে তাকান (মোবাইলের মতো), জয়স্টিক/WASD দিয়ে হাঁটুন</p><p style="font-size:12px">WASD / Arrow — চলাফেরা · Mouse — তাকানো · Shift — দৌড় · 1–7 — আবহাওয়া বদল · M — শব্দ বন্ধ/চালু · ESC — মেনু</p></div>
+</div></div>
+<div id="hud"><div id="title">BANGLADESH VILLAGE · FIRST PERSON</div><div id="status">বিকেল</div><div id="cross"></div>
+<div id="wx"><span data-t="0">1 · 🌅 সকাল</span><span data-t="1">2 · ☀️ দুপুর</span><span data-t="2">3 · 🌇 বিকেল</span><span data-t="3">4 · 🌕 জোছনা রাত</span><span data-t="4">5 · 🌧️ বৃষ্টির রাত</span><span data-t="5">6 · 🌦️ বৃষ্টির পরে</span><span data-t="6">7 · 👻 BHOOT FM মোড</span></div><div id="help">W A S D : Move · Mouse : Look · Shift : Run · Space : লাফ · TV তে ক্লিক / B : Bhoot FM · N : পরের এপিসোড<br>1–7 : আবহাওয়া · [ ] : আলো কম/বেশি (Bhoot FM) · T : পরের · M : শব্দ</div></div>
+<script src="bundle.js"></script>
+<style>
+#adm{display:none;position:fixed;inset:0;z-index:99999;background:#000000dd;overflow:auto;color:#f3e6e2;font-family:"Noto Sans Bengali","Segoe UI",sans-serif;text-align:left}
+#admw{max-width:720px;margin:20px auto;padding:0 14px}#admw h2{margin:0;color:#ff6a58;font-size:22px}
+.admc{background:#1a0e0f;border:1px solid #ff4a3a55;border-radius:12px;padding:14px;margin:12px 0}
+#adm input[type=text],#adm input[type=email],#adm input[type=password]{width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #ffffff33;background:#0d0808;color:#fff;font-size:15px;margin:6px 0 10px}
+#adm button{border:0;border-radius:8px;padding:9px 14px;background:#d63a2b;color:#fff;font-size:14px;font-weight:600;cursor:pointer;margin:2px}
+#adm button.g{background:#3a2422}#adm button.d{background:#7a1d16}#adm label{font-size:13px;color:#b99d97}
+.admep{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 0;border-top:1px solid #ffffff18}
+.admep:first-child{border-top:0}.admep b{word-break:break-word}.admep small{color:#b99d97}
+#admbar{height:8px;background:#ffffff1a;border-radius:6px;overflow:hidden;margin-top:8px;display:none}#admbi{height:100%;width:0;background:#d63a2b}
+</style>
+<div id="adm"><div id="admw">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><h2>👻 BHOOT FM · Admin Panel</h2><button id="admx" class="g">✕ বন্ধ</button></div>
+<div id="admlogin" class="admc"><label>Gmail</label><input type="email" id="admem" autocomplete="username" placeholder="you@gmail.com">
+<label>Password</label><input type="password" id="admpw" autocomplete="current-password">
+<button id="admlg">Login</button><div id="admlm" style="color:#ff8a7a;font-size:13px;margin-top:6px"></div></div>
+<div id="admpanel" style="display:none">
+<div class="admc"><b>নতুন অডিও আপলোড</b>
+<input type="text" id="admtt" placeholder="এপিসোডের নাম (একটি ফাইল হলে)" style="margin-top:8px">
+<input type="file" id="admfi" accept="audio/*,.mp3,.m4a,.wav,.ogg,.opus,.aac,.flac" multiple>
+<div><button id="admup">⬆ আপলোড</button></div><div id="admbar"><div id="admbi"></div></div><div id="admum" style="font-size:13px;margin-top:6px"></div></div>
+<div class="admc"><b>আপলোড করা এপিসোড</b><div id="admlist" style="margin-top:6px"></div></div>
+<button id="admout" class="g">Logout</button></div>
+</div></div>
+</body></html>

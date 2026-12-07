@@ -1,0 +1,6 @@
+{
+  "appId": "com.banglargram.game",
+  "appName": "বাংলার গ্রাম",
+  "webDir": "www",
+  "android": { "allowMixedContent": true }
+}
